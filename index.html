@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1024">
+<title>Morning Run</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#0f1024; --panel:#1a1c3a; --panel2:#24275030; --line:#2e3163;
+  --text:#eef0ff; --muted:#9aa0d0;
+  --ok:#3ee8a0; --tight:#ffd23f; --late:#ff8a5c; --free:#b18cff; --cur:#4cc9ff;
+  --done:#3ee8a0; --future:#3a3e78;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(1200px 600px at 50% -200px,#26296a 0%,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--text);
+  font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom);}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:14px;padding:14px 0 24px}
+header{display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;letter-spacing:.5px;font-size:18px}
+.brand span{color:var(--cur)}
+.iconbtn{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:12px;width:42px;height:42px;font-size:20px;cursor:pointer}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+.big{font-size:30px;font-weight:800;line-height:1.15}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.status{white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:15px;padding:4px 10px;border-radius:999px;background:#ffffff10}
+.status.ontime{color:var(--ok)} .status.tight{color:var(--tight)} .status.late{color:var(--late)}
+/* timeline bar */
+.timeline{position:relative;height:30px;border-radius:10px;background:#0b0c1d;overflow:hidden;margin:12px 0 6px}
+.seg{position:absolute;top:0;bottom:0;border-right:2px solid #0b0c1d;display:flex;align-items:center;justify-content:center;font-size:15px;overflow:hidden}
+.seg.done{background:var(--done);opacity:.85}
+.seg.cur{background:var(--cur)}
+.seg.future{background:var(--future)}
+.seg.free{background:var(--free);opacity:.75}
+.seg.skipped{background:repeating-linear-gradient(45deg,#3a3e78 0 4px,#2a2d5a 4px 8px)}
+.now{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;box-shadow:0 0 8px #fff;border-radius:2px}
+.deadline{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #ff5c8a}
+.tlabels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+/* task bar */
+.taskname{font-size:26px;font-weight:800;display:flex;align-items:center;gap:10px}
+.taskname .emo{font-size:34px}
+.tbar{position:relative;height:22px;border-radius:999px;background:#0b0c1d;overflow:hidden;margin:14px 0 6px}
+.tfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--cur),#7b8cff);border-radius:999px;transition:width .9s linear}
+.tfill.over{background:linear-gradient(90deg,var(--tight),var(--late))}
+.tfill.freefill{background:linear-gradient(90deg,var(--free),#ff8ad8)}
+.tick{position:absolute;top:0;bottom:0;width:2px;background:#ffffff40}
+.timer{font-variant-numeric:tabular-nums;font-size:44px;font-weight:800;letter-spacing:1px}
+.over{color:var(--late)}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:20px;font-size:22px;font-weight:800;cursor:pointer;color:#0b0c1d;
+  background:linear-gradient(135deg,var(--ok),#4cc9ff);box-shadow:0 6px 0 #1b8a63;transition:transform .05s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #1b8a63}
+.btn.secondary{background:var(--panel);color:var(--text);box-shadow:none;border:1px solid var(--line);font-size:16px;padding:14px}
+.btnrow{display:flex;gap:10px}
+.btnrow .btn{flex:1}
+.next{display:flex;flex-direction:column;gap:6px}
+.next li{list-style:none;display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:#ffffff08;font-size:15px}
+.next li.done{opacity:.5;text-decoration:line-through}
+.next li.cur{outline:2px solid var(--cur)}
+.streak{display:flex;align-items:center;gap:12px}
+.flame{font-size:40px}
+.hint{font-size:14px;color:var(--tight);margin-top:8px}
+/* settings */
+.form{display:flex;flex-direction:column;gap:10px}
+.trow{display:grid;grid-template-columns:44px 1fr 52px 52px;gap:6px;align-items:center}
+.trow input{width:100%}
+input,select{background:#0b0c1d;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 8px;font-size:16px;font-family:inherit}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--cur)}
+.tactions{display:flex;gap:6px;justify-content:space-between;align-items:center;grid-column:1/-1;font-size:13px;color:var(--muted);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.tactions button{background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 10px;font-size:14px}
+.hdr{display:grid;grid-template-columns:44px 1fr 52px 52px;gap:6px;font-size:11px;color:var(--muted);text-transform:uppercase}
+/* celebrate */
+.center{text-align:center}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.hidden{display:none!important}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#fff;color:#0b0c1d;padding:10px 16px;border-radius:12px;font-weight:800;box-shadow:0 8px 24px #0008;z-index:10;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast hidden" id="toast"></div>
+<div class="confetti" id="confetti"></div>
+
+<script>
+'use strict';
+/* ================= storage ================= */
+const KEY='morningrun.v1';
+const DEFAULT_SETTINGS={
+  deadline:'08:00',
+  sound:true, vibrate:true, wake:true,
+  tasks:[
+    {id:'t1',emoji:'🪥',name:'Restroom + teeth',def:10,min:3,skip:false},
+    {id:'t2',emoji:'🥣',name:'Breakfast + meds',def:10,min:5,skip:false},
+    {id:'t3',emoji:'👕',name:'Get dressed',def:10,min:4,skip:false},
+    {id:'t4',emoji:'🎒',name:'Pack bag',def:10,min:5,skip:false},
+    {id:'t5',emoji:'🚽',name:'Bathroom',def:15,min:0,skip:true},
+    {id:'t6',emoji:'👟',name:'At the door: shoes, water, jacket',def:5,min:1,skip:false}
+  ]
+};
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.settings)return s;}catch(e){}
+  return {settings:structuredClone(DEFAULT_SETTINGS),run:null,history:[]};
+}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ================= time helpers ================= */
+const now=()=>Date.now();
+const MIN=60000;
+function todayStr(t=now()){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function deadlineTs(t=now()){const [h,m]=S.settings.deadline.split(':').map(Number);const d=new Date(t);d.setHours(h,m,0,0);return d.getTime();}
+function clock(t){return new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});}
+function mmss(ms){const neg=ms<0;ms=Math.abs(ms);const s=Math.round(ms/1000);const m=Math.floor(s/60);return (neg?'-':'')+m+':'+String(s%60).padStart(2,'0');}
+function mins(ms){return Math.max(0,Math.round(ms/MIN));}
+
+/* ================= planning =================
+   Given tasks still to do and a time budget, decide how long each gets:
+   ontime: everyone gets their default, leftover = free time
+   tight : squeeze between min and default so we still finish by the deadline
+   late  : everyone gets their minimum, finish = as soon as possible           */
+function allocate(tasks,budget){
+  const D=tasks.reduce((a,t)=>a+t.def*MIN,0), M=tasks.reduce((a,t)=>a+t.min*MIN,0);
+  if(budget>=D) return {mode:'ontime',alloc:tasks.map(t=>t.def*MIN),slack:budget-D};
+  // within 3 min of the full plan still counts as on track (just slightly shorter tasks)
+  if(budget>=M && D>M){const f=(budget-M)/(D-M);return {mode:budget>=D-3*MIN?'ontime':'tight',alloc:tasks.map(t=>(t.min+f*(t.def-t.min))*MIN),slack:0};}
+  return {mode:'late',alloc:tasks.map(t=>t.min*MIN),slack:0};
+}
+const tasks=()=>(S.run&&S.run.tasks)||S.settings.tasks;
+
+/* projection of the rest of the morning from right now */
+function project(){
+  const R=S.run, T=tasks(), t=now(), dl=R.deadline;
+  let curEnd, mode;
+  if(R.phase==='free'){curEnd=Math.max(t,R.freeEnd);}
+  else{curEnd=Math.max(t,R.taskStart+R.target);}
+  const futureIdx=[];for(let i=R.idx+1;i<T.length;i++)futureIdx.push(i);
+  const fut=futureIdx.map(i=>T[i]);
+  const a=allocate(fut,dl-curEnd);
+  mode=a.mode;
+  if(curEnd>dl) mode='late';
+  // planned segments for future tasks
+  let cursor=curEnd, segs=[];
+  const last=T.length-1;
+  fut.forEach((task,k)=>{
+    const i=futureIdx[k];
+    if(i===last && a.mode==='ontime' && a.slack>=MIN){segs.push({kind:'free',start:cursor,end:cursor+a.slack});cursor+=a.slack;}
+    segs.push({kind:'future',i,start:cursor,end:cursor+a.alloc[k]});cursor+=a.alloc[k];
+  });
+  return {mode,curEnd,segs,finish:cursor,slack:a.slack};
+}
+
+/* ================= run control ================= */
+function startMorning(){
+  unlockAudio();
+  const t=now();
+  S.run={date:todayStr(t),startedAt:t,deadline:deadlineTs(t),idx:-1,phase:'task',done:[],fired:{},tasks:structuredClone(S.settings.tasks)};
+  beginTask(0);
+  requestWake();
+  sfx('start');
+}
+function beginTask(i){
+  const R=S.run,T=tasks(),t=now();
+  R.idx=i;R.phase='task';R.taskStart=t;R.fired={};
+  const rest=T.slice(i);
+  // If this is the last task and there is spare time, the planner will give it its default;
+  // free time is inserted before it by advance().
+  const a=allocate(rest,R.deadline-t);
+  let target=a.alloc[0];
+  R.suggestSkip=T[i].skip && target<MIN;
+  R.target=Math.max(target,MIN);
+  R.mode=a.mode;
+  save();render();
+}
+function markDone(skipped=false){
+  const R=S.run,T=tasks(),t=now();
+  if(R.phase==='free'){ // leaving free time early or on time -> start last task
+    R.done.push({kind:'free',start:R.freeStart,end:t});
+    beginTask(R.idx+1);sfx('done');return;
+  }
+  R.done.push({kind:'task',i:R.idx,start:R.taskStart,end:t,target:R.target,skipped});
+  sfx(skipped?'skip':'done');
+  if(R.idx>=T.length-1){finish();return;}
+  const next=R.idx+1;
+  if(next===T.length-1){
+    const slack=R.deadline-t-T[next].def*MIN;
+    if(slack>=MIN){R.phase='free';R.freeStart=t;R.freeEnd=t+slack;R.fired={};save();render();return;}
+  }
+  beginTask(next);
+}
+function undo(){
+  const R=S.run;if(!R||!R.done.length)return;
+  const d=R.done.pop();
+  if(d.kind==='free'){R.phase='free';R.idx=tasks().length-2;R.freeStart=d.start;R.fired={};}
+  else{R.phase='task';R.idx=d.i;R.taskStart=d.start;R.target=d.target;R.fired={};}
+  save();render();toast('Undone');
+}
+function finish(){
+  const R=S.run,t=now();
+  R.phase='finished';R.finishedAt=t;
+  const onTime=t<R.deadline+MIN; // anything up to 8:00:59 counts
+  S.history=S.history.filter(h=>h.date!==R.date);
+  S.history.push({date:R.date,finishedAt:t,deadline:R.deadline,onTime});
+  S.history=S.history.slice(-120);
+  save();render();
+  if(onTime){confetti();sfx('win');}else sfx('done');
+  releaseWake();
+}
+function quit(){S.run=null;save();releaseWake();render();}
+function streak(){let n=0;for(let i=S.history.length-1;i>=0;i--){if(S.history[i].onTime)n++;else break;}return n;}
+function best(){let b=0,c=0;S.history.forEach(h=>{c=h.onTime?c+1:0;b=Math.max(b,c)});return b;}
+
+/* ================= alerts ================= */
+function checkAlerts(){
+  const R=S.run;if(!R||R.phase==='finished')return;
+  const t=now();
+  let marks;
+  if(R.phase==='task'){
+    const e=t-R.taskStart, T=R.target;
+    marks=[['50',T*.5,'half'],['75',T*.75,'threequarter'],['100',T,'end']];
+    marks.forEach(([k,at,snd])=>{if(e>=at&&!R.fired[k]){R.fired[k]=1;alertFor(snd);}});
+  }else if(R.phase==='free'){
+    const left=R.freeEnd-t;
+    if(left<=2*MIN&&!R.fired.f2&&R.freeEnd-R.freeStart>3*MIN){R.fired.f2=1;alertFor('threequarter','2 min of free time left');}
+    if(left<=0&&!R.fired.f0){R.fired.f0=1;alertFor('end','Free time is up. Door check next.');}
+  }
+  save();
+}
+function alertFor(kind,msg){
+  const R=S.run,T=tasks();
+  const name=R.phase==='task'?T[R.idx].name:'Free time';
+  const text=msg||({half:`${name}: halfway`,threequarter:`${name}: 75%`,end:`${name}: time's up`}[kind]);
+  sfx(kind);
+  if(S.settings.vibrate&&navigator.vibrate){navigator.vibrate({half:[120],threequarter:[120,80,120],end:[250,100,250,100,250]}[kind]||[100]);}
+  toast(text);
+  if(document.hidden) notify(text);
+}
+async function notify(text){
+  try{if(Notification.permission!=='granted')return;const reg=await navigator.serviceWorker?.getRegistration();
+    if(reg)reg.showNotification('Morning Run',{body:text,tag:'mr',renotify:true,vibrate:[200,100,200],icon:'icon.svg',silent:false});}catch(e){}
+}
+
+/* ================= sound (synthesised, no files) ================= */
+let AC=null;
+function unlockAudio(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}}
+function note(f,at,dur,type='sine',vol=.25){
+  const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+  const t0=AC.currentTime+at;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur+.05);
+}
+function sfx(kind){
+  if(!S.settings.sound)return;unlockAudio();if(!AC)return;
+  const P={
+    start:[[523,0,.15],[659,.12,.15],[784,.24,.3]],
+    half:[[880,0,.5]],
+    threequarter:[[880,0,.35],[1175,.2,.5]],
+    end:[[784,0,.3,'triangle',.35],[988,.18,.3,'triangle',.35],[1319,.36,.6,'triangle',.35]],
+    done:[[660,0,.12,'square',.12],[990,.09,.25,'square',.12]],
+    skip:[[440,0,.15,'triangle'],[330,.12,.2,'triangle']],
+    win:[[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.36,.5],[784,.6,.15],[1047,.72,.7]]
+  }[kind]||[[660,0,.2]];
+  P.forEach(p=>note(p[0],p[1],p[2],p[3],p[4]));
+}
+
+/* ================= wake lock ================= */
+let WL=null;
+async function requestWake(){try{if(S.settings.wake&&'wakeLock' in navigator&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null});}}catch(e){}}
+function releaseWake(){try{WL&&WL.release();}catch(e){}WL=null;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.run&&S.run.phase!=='finished'){requestWake();tick();}});
+
+/* ================= rendering ================= */
+const $=s=>document.querySelector(s);
+let view='main';
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.add('hidden'),3500);}
+function confetti(){const c=$('#confetti');const cols=['#3ee8a0','#4cc9ff','#ffd23f','#b18cff','#ff8ad8'];for(let i=0;i<70;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=cols[i%5];e.style.animationDelay=Math.random()*.8+'s';c.appendChild(e);}setTimeout(()=>c.innerHTML='',3800);}
+
+function header(){return `<header><div class="brand">MORNING<span>RUN</span></div><button class="iconbtn" id="gear" aria-label="Settings">⚙️</button></header>`;}
+
+function render(){
+  const app=$('#app');
+  if(S.run&&S.run.date!==todayStr()) S.run=null;
+  if(view==='settings'){app.innerHTML=header()+settingsView();bindSettings();bindHeader();return;}
+  if(!S.run){app.innerHTML=header()+homeView();bindHeader();$('#start').onclick=startMorning;return;}
+  if(S.run.phase==='finished'){app.innerHTML=header()+finishedView();bindHeader();$('#again').onclick=quit;return;}
+  app.innerHTML=header()+runView();bindHeader();
+  $('#done').onclick=()=>markDone(false);
+  const sk=$('#skip');if(sk)sk.onclick=()=>markDone(true);
+  $('#undo').onclick=undo;
+  $('#quit').onclick=()=>{if(confirmQuit())quit();};
+  tick();
+}
+function confirmQuit(){const b=$('#quit');if(b.dataset.armed){return true;}b.dataset.armed=1;b.textContent='Tap again to end';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='End run';}},3000);return false;}
+function bindHeader(){$('#gear').onclick=()=>{view=view==='settings'?'main':'settings';render();};}
+
+function homeView(){
+  const t=now(),dl=deadlineTs(t);
+  const a=allocate(tasks(),dl-t);
+  const st=streak();
+  let cur=t;
+  const list=tasks().map((x,k)=>{const s=cur;cur+=a.alloc[k];return `<li><span>${x.emoji} ${esc(x.name)}</span><span class="muted">${Math.round(a.alloc[k]/MIN)} min</span></li>`}).join('');
+  const msg=a.mode==='ontime'?`On track: ready by ${clock(dl)}${a.slack>=MIN?`, with ~${mins(a.slack)} min free`:''}.`
+    :a.mode==='tight'?`Tight but doable: shorter versions to make ${clock(dl)}.`
+    :`Quickest route: ready by ~${clock(t+a.alloc.reduce((x,y)=>x+y,0))}.`;
+  return `
+  <div class="card streak"><div class="flame">${st>0?'🔥':'✨'}</div><div><div class="big">${st}-day streak</div><div class="muted small">Best: ${best()} · on time = ready by ${clock(dl)}</div></div></div>
+  <div class="card"><div class="label">Today's run</div><p style="margin:8px 0 12px">${msg}</p><ul class="next">${list}</ul></div>
+  <button class="btn" id="start">▶ Start my morning</button>
+  <p class="muted small center">Keep the app open while you get ready. Sounds will tell you where you are.</p>`;
+}
+
+function runView(){
+  const R=S.run,T=tasks();
+  const isFree=R.phase==='free';
+  const cur=isFree?{emoji:'📱',name:'Free time'}:T[R.idx];
+  const nextT=isFree?T[R.idx+1]:T[R.idx+1];
+  const list=T.map((x,i)=>{const d=R.done.find(z=>z.kind==='task'&&z.i===i);const c=!isFree&&i===R.idx;
+    return `<li class="${d?'done':''} ${c?'cur':''}"><span>${x.emoji} ${esc(x.name)}</span><span class="muted">${d?(d.skipped?'skipped':clock(d.end)):''}</span></li>`}).join('');
+  return `
+  <div class="card">
+    <div class="row"><div class="label">Whole morning</div><div class="muted small" id="startedAt">started ${clock(R.startedAt)}</div></div>
+    <div class="row" style="margin-top:6px"><div class="big" id="goal" style="font-size:24px"></div><div id="status" class="status"></div></div>
+    <div class="timeline" id="tl"></div>
+    <div class="tlabels"><span id="tlStart"></span><span id="tlEnd"></span></div>
+  </div>
+  <div class="card">
+    <div class="row"><div class="label">${isFree?'Spare time, phone OK':'Now'}</div><div class="muted small" id="tWin"></div></div>
+    <div class="taskname" style="margin-top:6px"><span class="emo">${cur.emoji}</span><span>${esc(cur.name)}</span></div>
+    <div class="tbar"><div class="tfill ${isFree?'freefill':''}" id="tfill"></div>${isFree?'':'<div class="tick" style="left:50%"></div><div class="tick" style="left:75%"></div>'}</div>
+    <div class="row"><div class="timer" id="timer"></div><div class="muted small" id="tsub"></div></div>
+    ${R.suggestSkip&&!isFree?`<div class="hint">Running behind: skip this one if you can.</div>`:''}
+  </div>
+  <button class="btn" id="done">${isFree?`Start: ${nextT.emoji} ${esc(nextT.name)}`:'✓ Done'}</button>
+  <div class="btnrow">
+    ${!isFree&&cur.skip?'<button class="btn secondary" id="skip">Skip</button>':''}
+    <button class="btn secondary" id="undo" ${R.done.length?'':'disabled'}>↶ Undo</button>
+    <button class="btn secondary" id="quit">End run</button>
+  </div>
+  <div class="card"><div class="label">Up next</div><ul class="next" style="margin-top:8px">${list}</ul></div>`;
+}
+
+function finishedView(){
+  const R=S.run,st=streak();
+  const h=S.history[S.history.length-1];
+  const diff=R.deadline-R.finishedAt;
+  const line=h.onTime?(diff>=MIN?`${mins(diff)} min to spare.`:'Right on time.'):`${mins(-diff)} min after ${clock(R.deadline)}. New streak starts tomorrow.`;
+  return `
+  <div class="card center" style="padding:28px 16px">
+    <div style="font-size:64px">${h.onTime?'🏁':'✅'}</div>
+    <div class="big" style="margin-top:8px">Ready at ${clock(R.finishedAt)}</div>
+    <p class="muted" style="margin-top:6px">${line}</p>
+  </div>
+  <div class="card streak"><div class="flame">${st>0?'🔥':'✨'}</div><div><div class="big">${st}-day streak</div><div class="muted small">Best: ${best()}</div></div></div>
+  <button class="btn secondary" id="again">Back to start</button>`;
+}
+
+/* live update, once per second */
+function tick(){
+  const R=S.run;if(!R||R.phase==='finished'||view!=='main')return;
+  checkAlerts();
+  const t=now(),T=tasks(),p=project();
+  // overall
+  const goal=$('#goal'),status=$('#status');if(!goal)return;
+  const lateBy=p.finish-R.deadline;
+  if(p.mode==='late'){goal.textContent=`Ready by ~${clock(p.finish)}`;status.className='status late';status.textContent='Behind · quickest route';}
+  else if(p.mode==='tight'){goal.textContent=`Ready by ${clock(R.deadline)}`;status.className='status tight';status.textContent='Tight · shorter versions';}
+  else{goal.textContent=`Ready by ${clock(R.deadline)}`;status.className='status ontime';status.textContent='On track';}
+  // timeline
+  const start=R.startedAt,end=Math.max(R.deadline,p.finish,t);const span=end-start||1;
+  const pct=x=>((x-start)/span*100).toFixed(2)+'%';
+  const w=(a,b)=>(Math.max(0,b-a)/span*100).toFixed(2)+'%';
+  let html='';
+  R.done.forEach(d=>{const em=d.kind==='free'?'📱':T[d.i].emoji;html+=`<div class="seg ${d.kind==='free'?'free':d.skipped?'skipped':'done'}" style="left:${pct(d.start)};width:${w(d.start,d.end)}">${em}</div>`;});
+  if(R.phase==='free') html+=`<div class="seg free" style="left:${pct(R.freeStart)};width:${w(R.freeStart,p.curEnd)}">📱</div>`;
+  else html+=`<div class="seg cur" style="left:${pct(R.taskStart)};width:${w(R.taskStart,p.curEnd)}">${T[R.idx].emoji}</div>`;
+  p.segs.forEach(s=>{html+=`<div class="seg ${s.kind}" style="left:${pct(s.start)};width:${w(s.start,s.end)}">${s.kind==='free'?'📱':T[s.i].emoji}</div>`;});
+  html+=`<div class="deadline" style="left:${pct(R.deadline)}"></div><div class="now" style="left:${pct(t)}"></div>`;
+  $('#tl').innerHTML=html;
+  $('#tlStart').textContent=clock(start);
+  const left=R.deadline-t;
+  $('#tlEnd').textContent=left>0?`${mins(left)} min until ${clock(R.deadline)}`:`${clock(R.deadline)} passed`;
+  // task
+  const fill=$('#tfill'),timer=$('#timer'),sub=$('#tsub'),win=$('#tWin');
+  if(R.phase==='free'){
+    const tot=R.freeEnd-R.freeStart,e=t-R.freeStart,rem=R.freeEnd-t;
+    fill.style.width=Math.min(100,e/tot*100)+'%';
+    timer.textContent=mmss(Math.max(0,rem));timer.classList.toggle('over',rem<0);
+    sub.textContent=rem>0?'left':'time to go';
+    win.textContent=`until ${clock(R.freeEnd)}`;
+  }else{
+    const e=t-R.taskStart,tg=R.target;
+    fill.style.width=Math.min(100,e/tg*100)+'%';fill.classList.toggle('over',e>tg);
+    timer.textContent=e<=tg?mmss(tg-e):'+'+mmss(e-tg);timer.classList.toggle('over',e>tg);
+    sub.textContent=e<=tg?`of ${mmss(tg)} · ${mmss(e)} in`:'over time';
+    win.textContent=`${clock(R.taskStart)} → ${clock(R.taskStart+tg)}`;
+  }
+}
+setInterval(tick,1000);
+
+/* ================= settings ================= */
+function settingsView(){
+  const st=S.settings;
+  const rows=st.tasks.map((x,i)=>`
+    <div class="trow" data-i="${i}">
+      <input value="${esc(x.emoji)}" data-f="emoji" maxlength="4" style="text-align:center">
+      <input value="${esc(x.name)}" data-f="name">
+      <input type="number" min="0" max="120" value="${x.def}" data-f="def" inputmode="numeric">
+      <input type="number" min="0" max="120" value="${x.min}" data-f="min" inputmode="numeric">
+      <div class="tactions"><label><input type="checkbox" data-f="skip" ${x.skip?'checked':''}> skippable</label>
+        <span><button data-a="up">↑</button> <button data-a="down">↓</button> <button data-a="del">✕</button></span></div>
+    </div>`).join('');
+  return `
+  <div class="card form">
+    <div class="label">Ready by</div>
+    <input type="time" id="dl" value="${st.deadline}">
+  </div>
+  <div class="card form">
+    <div class="label">Tasks (minutes)</div>
+    <div class="hdr"><span>Icon</span><span>Task</span><span>Normal</span><span>Quickest</span></div>
+    ${rows}
+    <button class="btn secondary" id="add">+ Add task</button>
+    <p class="muted small">The last task always runs at the end. Any spare time goes right before it as free time.</p>
+  </div>
+  <div class="card form">
+    <label class="row"><span>Sounds</span><input type="checkbox" id="snd" ${st.sound?'checked':''}></label>
+    <label class="row"><span>Vibration</span><input type="checkbox" id="vib" ${st.vibrate?'checked':''}></label>
+    <label class="row"><span>Keep screen on during run</span><input type="checkbox" id="wk" ${st.wake?'checked':''}></label>
+    <div class="btnrow"><button class="btn secondary" data-s="half">50%</button><button class="btn secondary" data-s="threequarter">75%</button><button class="btn secondary" data-s="end">100%</button><button class="btn secondary" data-s="win">Win</button></div>
+    <button class="btn secondary" id="notif">Allow alerts when app is in the background</button>
+  </div>
+  <button class="btn" id="saveS">Save</button>
+  <button class="btn secondary" id="resetS">Reset streak history</button>`;
+}
+function bindSettings(){
+  const st=S.settings;
+  const read=()=>{document.querySelectorAll('.trow').forEach(r=>{const i=+r.dataset.i;r.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;let v=inp.type==='checkbox'?inp.checked:inp.value;if(f==='def'||f==='min')v=Math.max(0,Math.min(120,+v||0));st.tasks[i][f]=v;});
+    if(st.tasks[i].min>st.tasks[i].def)st.tasks[i].min=st.tasks[i].def;});
+    st.deadline=$('#dl').value||'08:00';st.sound=$('#snd').checked;st.vibrate=$('#vib').checked;st.wake=$('#wk').checked;};
+  document.querySelectorAll('.tactions button').forEach(b=>b.onclick=()=>{read();const i=+b.closest('.trow').dataset.i,a=b.dataset.a,L=st.tasks;
+    if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];if(a==='down'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];if(a==='del'&&L.length>1)L.splice(i,1);render();});
+  $('#add').onclick=()=>{read();st.tasks.splice(st.tasks.length-1,0,{id:'t'+Date.now(),emoji:'⭐',name:'New task',def:5,min:2,skip:false});render();};
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{unlockAudio();const s=S.settings.sound;S.settings.sound=true;sfx(b.dataset.s);S.settings.sound=s;});
+  $('#notif').onclick=async()=>{try{const r=await Notification.requestPermission();toast(r==='granted'?'Background alerts on':'Not allowed');}catch(e){toast('Not supported here');}};
+  $('#saveS').onclick=()=>{read();toast(S.run&&S.run.phase!=='finished'?'Saved. Changes apply from the next run.':'Saved');save();view='main';render();};
+  $('#resetS').onclick=()=>{const b=$('#resetS');if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to reset';return;}S.history=[];save();toast('Streak reset');render();};
+}
+
+/* ================= boot ================= */
+if('serviceWorker' in navigator && location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+document.addEventListener('pointerdown',unlockAudio,{once:true});
+render();
+if(S.run&&S.run.phase!=='finished')requestWake();
+</script>
+</body>
+</html>
