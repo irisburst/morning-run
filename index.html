@@ -179,6 +179,8 @@ function startMorning(){
   unlockAudio();
   const t=now();
   S.run={date:todayStr(t),startedAt:t,deadline:deadlineTs(t),idx:-1,phase:'task',done:[],fired:{},tasks:structuredClone(S.settings.tasks)};
+  // big bar ends at the deadline, or at the quickest possible finish if the deadline can't be met
+  S.run.barEnd=Math.max(S.run.deadline,t+S.run.tasks.reduce((a,x)=>a+x.min*MIN,0));
   beginTask(0);
   requestWake();
   try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
@@ -358,7 +360,7 @@ function runView(){
   return `<div class="run">
     <button class="pill" id="quit">End run</button>
     <div class="gbar"><div class="gfill" id="gfill"></div><div class="glabel" id="glabel"></div></div>
-    <div class="gends"><span>${clock(R.startedAt)}</span><span>${clock(R.deadline)}</span></div>
+    <div class="gends"><span>${clock(R.startedAt)}</span><span>${clock(R.barEnd||R.deadline)}</span></div>
     <div class="now" id="nowclock"></div>
     <div class="target" id="target">${TARGET}<span id="ttext"></span><span class="sub" id="tsub"></span></div>
     <div class="bottom">
@@ -392,11 +394,12 @@ function tick(){
   const t=now(),p=project();
   const gf=$('#gfill');if(!gf)return;
   // whole-morning bar: time used from start to target
-  const span=Math.max(R.deadline-R.startedAt,1);
+  const barEnd=R.barEnd||R.deadline;
+  const span=Math.max(barEnd-R.startedAt,1);
   gf.style.width=Math.min(100,Math.max(0,(t-R.startedAt)/span*100))+'%';
   gf.className='gfill '+p.mode;
-  const left=R.deadline-t;
-  $('#glabel').textContent=left>0?`${dur(left)} left`:`${clock(R.deadline)} has passed`;
+  const left=barEnd-t;
+  $('#glabel').textContent=left>0?`${dur(left)} left`:`${clock(barEnd)} has passed`;
   $('#nowclock').textContent=clock(t);
   const tg=$('#target');tg.className='target '+p.mode;
   if(p.mode==='late'){$('#ttext').textContent=`Ready by ~${clock(p.finish)}`;$('#tsub').textContent='quickest versions';}
