@@ -68,7 +68,7 @@ header{display:flex;align-items:center;justify-content:space-between;flex-shrink
 .tasks li.done{opacity:.5}
 .tasks li.done .nm{text-decoration:line-through}
 .tasks li .chk{color:var(--ok);font-weight:900}
-.tasks li.cur{font-size:48px;line-height:1.1;font-weight:900;color:var(--text);flex-wrap:wrap;row-gap:8px;column-gap:14px;padding:12px 16px;border-radius:var(--r);background:var(--tint,#FDE6D6);box-shadow:var(--shadow);margin:4px 0}
+.tasks li.cur{font-size:clamp(28px,8.5vw,48px);line-height:1.1;font-weight:900;color:var(--text);flex-wrap:wrap;row-gap:8px;column-gap:14px;padding:12px 16px;border-radius:var(--r);background:var(--tint,#FDE6D6);box-shadow:var(--shadow);margin:4px 0}
 .tasks li.cur .ico{width:80px;height:80px;filter:drop-shadow(0 6px 8px rgba(120,60,20,.2))}
 .tasks li .nm{flex:0 1 auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tasks li .tm{margin-left:auto;font-size:13px}
@@ -119,6 +119,26 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--primary)}
 .hidden{display:none!important}
 .toast{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 18px;border-radius:999px;font-weight:800;box-shadow:var(--shadow);z-index:30;max-width:90vw;text-align:center}
 @media (max-height:420px){.now{font-size:42px}.target{font-size:18px}.next{padding:14px 34px;font-size:22px}.tasks li.cur .ico{width:64px!important;height:64px!important}}
+
+/* portrait (default on phones) */
+@media (max-aspect-ratio:1/1){
+  .home,.fin{flex-direction:column;gap:22px;text-align:center}
+  .homecol{align-items:center}
+  .hero{width:min(50vw,220px);height:min(50vw,220px)}
+  .gbar{margin-top:12px}
+  .now{font-size:64px;margin-top:10px}
+  .target{margin-bottom:4px}
+  .bottom{flex-direction:column;align-items:stretch;gap:12px}
+  .tasks{gap:6px}
+  .tasks li{font-size:17px;min-height:36px}
+  .tasks li .ico{width:30px!important;height:30px!important}
+  .tasks li.cur .ico{width:clamp(52px,16vw,80px)!important;height:clamp(52px,16vw,80px)!important}
+  .tasks li.cur .rbar{flex-basis:100%}
+  .tasks li.cur .nm{flex:1 1 0;min-width:0;white-space:normal;font-size:clamp(26px,7.5vw,48px)}
+  .actions{justify-content:space-between}
+  .next{flex:1;padding:20px;font-size:26px}
+  .round{width:60px;height:60px}
+}
 </style>
 </head>
 <body>
@@ -203,7 +223,6 @@ function startMorning(){
   S.run.barEnd=Math.max(S.run.deadline,t+S.run.tasks.reduce((a,x)=>a+x.min*MIN,0));
   beginTask(0);
   requestWake();
-  try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{});}catch(e){}
   sfx('start');
 }
 function beginTask(i){
