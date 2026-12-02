@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
+@font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(nunito-latin.woff2) format('woff2');}
 :root{
   --bg:#0f1024; --panel:#1a1c3a; --line:#2e3163;
   --text:#eef0ff; --muted:#9aa0d0;
@@ -17,7 +18,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:radial-gradient(1200px 600px at 50% -250px,#26296a 0%,var(--bg) 60%) fixed;background-color:var(--bg);color:var(--text);
-  font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+  font-family:"Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
   padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px,env(safe-area-inset-left));}
 button{font-family:inherit;cursor:pointer}
 .app{max-width:1100px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:10px 0}
@@ -66,7 +67,7 @@ header{display:flex;align-items:center;justify-content:space-between;flex-shrink
 .rlabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;text-shadow:0 1px 3px #000c}
 .skipbtn{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 8px;font-size:13px}
 .actions{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.round{width:48px;height:48px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:22px}
+.round{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:22px}
 .round:disabled{opacity:.35}
 .next{border:0;border-radius:20px;padding:20px 40px;font-size:26px;font-weight:800;color:#0b0c1d;background:linear-gradient(135deg,var(--ok),var(--cur));box-shadow:0 6px 0 #1b8a63}
 .next:active{transform:translateY(4px);box-shadow:0 2px 0 #1b8a63}
@@ -366,7 +367,7 @@ function runView(){
     <div class="bottom">
       <ul class="tasks">${rows()}</ul>
       <div class="actions">
-        <button class="round" id="undo" aria-label="Undo" ${R.done.length?'':'disabled'}>↶</button>
+        <button class="round" id="undo" aria-label="Undo" ${R.done.length?'':'disabled'}><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
         <button class="next" id="next">Next ›</button>
       </div>
     </div>
