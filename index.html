@@ -54,12 +54,12 @@ header{display:flex;align-items:center;justify-content:space-between;flex-shrink
 .target .sub{font-size:13px;font-weight:700;color:var(--muted)}
 .bottom{flex:1;min-height:0;display:flex;gap:16px;align-items:flex-end;margin-top:6px}
 .tasks{flex:1;align-self:stretch;overflow-y:auto;list-style:none;display:flex;flex-direction:column;gap:4px;padding-right:4px}
-.tasks li{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--muted);padding:3px 4px;min-height:28px}
+.tasks li{flex-shrink:0;display:flex;align-items:center;gap:12px;font-size:16px;color:var(--muted);padding:3px 4px;min-height:28px}
 .tasks li.done{text-decoration:line-through;opacity:.55}
-.tasks li.cur{font-size:24px;font-weight:800;color:var(--text);padding:6px 4px}
-.tasks li .nm{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tasks li.cur{font-size:48px;line-height:1.1;flex-wrap:wrap;row-gap:6px;font-weight:800;color:var(--text);padding:6px 4px}
+.tasks li .nm{flex:0 1 auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tasks li .tm{margin-left:auto;font-size:13px}
-.rbar{position:relative;flex:1;min-width:120px;height:30px;border-radius:999px;background:#0b0c1d;border:1px solid var(--line);overflow:hidden}
+.rbar{position:relative;flex:1 1 140px;min-width:140px;height:30px;border-radius:999px;background:#0b0c1d;border:1px solid var(--line);overflow:hidden}
 .rfill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--cur),#7b8cff);transition:width .9s linear}
 .rfill.free{background:linear-gradient(90deg,var(--free),#ff8ad8)}
 .rbar.over .rfill{background:var(--red)}
