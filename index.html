@@ -12,8 +12,8 @@
 :root{
   --bg:#FBF5EC; --surface:#FFFFFF; --surface2:#F6EDE1; --line:#EADFD0; --track:#F1E7DA;
   --text:#2D2A3E; --muted:#8C8397;
-  --primary:#F07A3A; --primary2:#F7A34E; --pshadow:#C95A22;
-  --ok:#3BAE6E; --tight:#E39A2B; --late:#E5533D;
+  --primary:#4E9A5B; --primary2:#7DBB6A; --pshadow:#3A7444;
+  --ok:#4E9A5B; --tight:#E0A33A; --late:#D9634C;
   --shadow:0 10px 30px rgba(120,80,40,.10),0 2px 6px rgba(120,80,40,.06);
   --r:24px;
 }
@@ -30,19 +30,19 @@ header{display:flex;align-items:center;justify-content:space-between;flex-shrink
 .logo{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.3px;font-size:18px}
 .logo svg{width:40px;height:40px}
 .logo span{color:var(--primary)}
-.iconbtn{background:linear-gradient(135deg,var(--primary2),var(--primary));border:0;box-shadow:0 4px 12px rgba(240,122,58,.35);color:#fff;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+.iconbtn{background:linear-gradient(135deg,var(--primary2),var(--primary));border:0;box-shadow:0 4px 12px rgba(78,154,91,.35);color:#fff;border-radius:50%;width:46px;height:46px;display:flex;align-items:center;justify-content:center}
 .iconbtn svg{width:26px;height:26px}
 .muted{color:var(--muted)}
 .small{font-size:13px}
 /* home */
 .home{flex:1;display:flex;align-items:center;justify-content:center;gap:48px}
-.hero{flex-shrink:0;aspect-ratio:1;width:min(34vh,200px);height:min(34vh,200px);border-radius:50%;background:radial-gradient(circle at 50% 45%,#FFE3C4,#FFD2A6 60%,#FBC08A);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -10px 30px rgba(201,90,34,.15)}
+.hero{flex-shrink:0;aspect-ratio:1;width:min(34vh,200px);height:min(34vh,200px);border-radius:50%;background:radial-gradient(circle at 50% 45%,#FFF6DC,#F8E7B5 60%,#EFD58F);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -10px 30px rgba(201,90,34,.15)}
 .hero .ico{width:72%!important;height:72%!important;filter:drop-shadow(0 12px 14px rgba(120,60,20,.25))}
 .homecol{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .hello{font-size:34px;font-weight:900;line-height:1.1}
 .streak{display:inline-flex;align-items:center;gap:8px;background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:6px 16px 6px 8px;font-size:18px;font-weight:800}
 .streak .ico{width:34px;height:34px}
-.start,.next{border:0;border-radius:22px;color:#fff;font-weight:900;background:linear-gradient(135deg,var(--primary2),var(--primary));box-shadow:0 6px 0 var(--pshadow),0 12px 24px rgba(240,122,58,.35);transition:transform .05s}
+.start,.next{border:0;border-radius:22px;color:#fff;font-weight:900;background:linear-gradient(135deg,var(--primary2),var(--primary));box-shadow:0 6px 0 var(--pshadow),0 12px 24px rgba(78,154,91,.35);transition:transform .05s}
 .start{padding:20px 48px;font-size:26px}
 .start:active,.next:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pshadow)}
 .textbtn{background:none;border:0;color:var(--primary);font-weight:800;font-size:16px;padding:6px 4px;text-decoration:underline;text-underline-offset:4px}
@@ -63,7 +63,7 @@ header{display:flex;align-items:center;justify-content:space-between;flex-shrink
 .pill{background:var(--surface);border:0;box-shadow:var(--shadow);border-radius:999px;padding:7px 16px;font-size:14px;font-weight:800;align-self:flex-start}
 .gbar{position:relative;height:32px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:8px;flex-shrink:0;box-shadow:inset 0 2px 4px rgba(120,80,40,.08)}
 .gfill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;transition:width .9s linear,background .5s}
-.gfill.ontime{background:linear-gradient(90deg,#7DD3A0,var(--ok))}
+.gfill.ontime{background:linear-gradient(90deg,#9ACB86,var(--ok))}
 .gfill.tight{background:linear-gradient(90deg,#F6C66B,var(--tight))}
 .gfill.late{background:linear-gradient(90deg,#F39A80,var(--late))}
 .glabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;color:var(--text)}
@@ -85,8 +85,9 @@ header{display:flex;align-items:center;justify-content:space-between;flex-shrink
 .tasks li .nm{flex:0 1 auto;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tasks li .tm{margin-left:auto;font-size:13px}
 .rbar{position:relative;flex:1 1 140px;min-width:140px;height:32px;border-radius:999px;background:rgba(255,255,255,.85);overflow:hidden;box-shadow:inset 0 2px 4px rgba(120,80,40,.08)}
-.rfill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--primary2),var(--primary));transition:width .9s linear}
+.rfill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#9ACB86,var(--ok));transition:width .9s linear}
 .rfill.free{background:linear-gradient(90deg,#B9A7F5,#8C74E8)}
+.rbar.tight .rfill{background:linear-gradient(90deg,#F6C66B,var(--tight))}
 .rbar.over .rfill{background:linear-gradient(90deg,#F08A73,var(--late))}
 .rbar.over .rlabel{color:#fff}
 .rlabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:var(--text)}
@@ -356,14 +357,14 @@ const $=s=>document.querySelector(s);
 let view='main';
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function toast(m){const el=$('#toast');el.textContent=m;el.classList.remove('hidden');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.add('hidden'),3500);}
-function confetti(){const c=$('#confetti');const cols=['#F07A3A','#F7C948','#8C74E8','#3BAE6E','#F39AB0'];for(let i=0;i<70;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=cols[i%5];e.style.animationDelay=Math.random()*.8+'s';c.appendChild(e);}setTimeout(()=>c.innerHTML='',3800);}
+function confetti(){const c=$('#confetti');const cols=['#4E9A5B','#F7C948','#8C74E8','#3BAE6E','#F39AB0'];for(let i=0;i<70;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=cols[i%5];e.style.animationDelay=Math.random()*.8+'s';c.appendChild(e);}setTimeout(()=>c.innerHTML='',3800);}
 
 /* 3D icons: Microsoft Fluent Emoji (MIT), bundled in /icons */
 const ICONS={'🪥':'toothbrush','🥣':'bowl_with_spoon','👕':'t-shirt','🎒':'backpack','🚽':'toilet','👟':'running_shoe','📱':'mobile_phone','🔥':'fire','⏰':'alarm_clock','🌞':'sun_with_face','💊':'pill','🏁':'chequered_flag','🌅':'sunrise','🚿':'shower','🧥':'coat','💧':'droplet','📚':'books','🥤':'cup_with_straw','⭐':'star','✅':'check_mark_button','🎉':'party_popper','🏆':'trophy','🎯':'bullseye','🛏️':'bed','🍎':'red_apple','🧦':'socks','🐶':'dog_face','🧼':'soap'};
 const TINTS=['#FDE6D6','#FCF0C8','#E9E4FB','#DDF3E6','#DCEBFB','#FBE0E4'];
 function ico(e,px){const k=ICONS[e]||ICONS[(e||'').replace('️','')];
   return k?`<img class="ico" src="icons/${k}.png" alt="" style="width:${px}px;height:${px}px">`:`<span class="emo" style="font-size:${Math.round(px*.85)}px;width:${px}px;height:${px}px">${esc(e||'')}</span>`;}
-const LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#F07A3A" stroke-width="4.5" stroke-linecap="round" fill="none">
+const LOGO=`<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#4E9A5B" stroke-width="4.5" stroke-linecap="round" fill="none">
 <line x1="32" y1="3" x2="32" y2="10"/><line x1="32" y1="54" x2="32" y2="61"/><line x1="3" y1="32" x2="10" y2="32"/><line x1="54" y1="32" x2="61" y2="32"/>
 <line x1="11.5" y1="11.5" x2="16.5" y2="16.5"/><line x1="47.5" y1="47.5" x2="52.5" y2="52.5"/><line x1="11.5" y1="52.5" x2="16.5" y2="47.5"/><line x1="47.5" y1="16.5" x2="52.5" y2="11.5"/>
 <circle cx="32" cy="32" r="14.5" stroke-width="5"/><path d="M32 25v7l5 3.5" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
@@ -507,7 +508,7 @@ function tick(){
   }else{
     const e=t-R.taskStart,T=R.target;
     fill.style.width=Math.min(100,e/T*100)+'%';
-    bar.classList.toggle('over',e>T);
+    bar.classList.toggle('over',e>T);bar.classList.toggle('tight',e<=T&&p.mode!=='ontime');
     lab.textContent=e<=T?dur(T):`${mmss(e-T)} over`;
   }
   const c=$('.tasks li.cur'),u=$('.tasks');if(c&&u&&!u.dataset.sc){u.dataset.sc=1;u.scrollTop=Math.max(0,c.offsetTop-u.offsetTop-u.clientHeight/2+c.offsetHeight/2);}
